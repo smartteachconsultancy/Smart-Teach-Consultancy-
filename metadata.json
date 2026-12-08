@@ -1,0 +1,6 @@
+{
+  "name": "Smart Teach Consultancy",
+  "description": "International Teacher Recruitment & Applicant Management Portal — Your Gateway to International Teaching Opportunities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

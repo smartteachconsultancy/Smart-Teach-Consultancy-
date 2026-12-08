@@ -1,0 +1,522 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdminEmail() {
+      return isVerified() && request.auth.token.email == 'smartteachconsultancy@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdminEmail() || (
+        isVerified() &&
+        exists(/databases/$(database)/documents/administrators/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/administrators/$(request.auth.uid)).data.active == true
+      );
+    }
+
+    function isOwnerByEmailAndUid(data) {
+      return isVerified() && (
+        ('authUid' in data && data.authUid == request.auth.uid) ||
+        ('email' in data && data.email == request.auth.token.email) ||
+        ('applicantEmail' in data && data.applicantEmail == request.auth.token.email)
+      );
+    }
+
+    function optStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    // --- Validation Helpers ---
+    function isValidAdministrator(data) {
+      return data.keys().hasAll(['uid', 'email', 'fullName', 'role', 'active']) &&
+        data.keys().hasOnly(['uid', 'adminCode', 'fullName', 'email', 'role', 'permissions', 'active', 'mustChangePassword', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 150 &&
+        data.role in ['SUPER_ADMIN', 'RECRUITMENT_ADMIN', 'DOCUMENT_REVIEWER', 'FINANCE_ADMIN'] &&
+        data.active is bool &&
+        optStr(data, 'adminCode', 64) &&
+        optStr(data, 'createdAt', 64) &&
+        optStr(data, 'updatedAt', 64) &&
+        (!('mustChangePassword' in data) || data.mustChangePassword is bool) &&
+        (!('permissions' in data) || (data.permissions is list && data.permissions.size() <= 30));
+    }
+
+    function isValidOpportunity(data) {
+      return data.keys().hasAll(['id', 'title', 'subject', 'location', 'description', 'isActive']) &&
+        data.keys().hasOnly(['id', 'title', 'subject', 'location', 'description', 'eligibility', 'educationRequirements', 'experienceRequirements', 'availabilityStatus', 'isActive', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 180 &&
+        data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 120 &&
+        data.location is string && data.location.size() >= 1 && data.location.size() <= 180 &&
+        data.description is string && data.description.size() <= 4000 &&
+        optStr(data, 'eligibility', 1500) &&
+        optStr(data, 'educationRequirements', 1500) &&
+        optStr(data, 'experienceRequirements', 1500) &&
+        optStr(data, 'availabilityStatus', 32) &&
+        optStr(data, 'createdAt', 64) &&
+        optStr(data, 'updatedAt', 64) &&
+        data.isActive is bool;
+    }
+
+    function isValidApplication(data) {
+      return data.keys().hasAll(['id', 'applicantId', 'fullName', 'email', 'whatsappNumber', 'positionApplyingFor', 'privacyConsent', 'status']) &&
+        data.keys().hasOnly(['id', 'applicantId', 'fullName', 'email', 'whatsappNumber', 'country', 'dateOfBirth', 'educationalQualification', 'subjectSpecialization', 'yearsExperience', 'employmentStatus', 'currentlyTeaching', 'positionApplyingFor', 'opportunityId', 'additionalInfo', 'privacyConsent', 'status', 'submittedAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 &&
+        data.applicantId is string && data.applicantId.size() <= 32 &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 150 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        data.whatsappNumber is string && data.whatsappNumber.size() >= 5 && data.whatsappNumber.size() <= 40 &&
+        data.positionApplyingFor is string && data.positionApplyingFor.size() <= 180 &&
+        optStr(data, 'country', 100) &&
+        optStr(data, 'dateOfBirth', 30) &&
+        optStr(data, 'educationalQualification', 250) &&
+        optStr(data, 'subjectSpecialization', 150) &&
+        optStr(data, 'employmentStatus', 100) &&
+        optStr(data, 'opportunityId', 128) &&
+        optStr(data, 'additionalInfo', 3000) &&
+        optStr(data, 'submittedAt', 64) &&
+        data.privacyConsent is bool &&
+        data.status in ['NEW APPLICATION', 'UNDER REVIEW', 'ACCOUNT CREATED', 'ARCHIVED', 'REJECTED'];
+    }
+
+    function isValidApplicant(data) {
+      return data.keys().hasAll(['applicantId', 'fullName', 'email', 'appliedPosition', 'accountStatus', 'currentStageNumber']) &&
+        data.keys().hasOnly(['applicantId', 'authUid', 'fullName', 'email', 'whatsappNumber', 'country', 'dateOfBirth', 'educationalQualification', 'subjectSpecialization', 'yearsExperience', 'employmentStatus', 'currentlyTeaching', 'appliedPosition', 'opportunityId', 'applicationStatus', 'currentStageNumber', 'overallProgress', 'accountStatus', 'mustChangePassword', 'publicInstructions', 'driveFolderId', 'driveFolderUrl', 'driveSubfolders', 'createdAt', 'updatedAt']) &&
+        data.applicantId is string && data.applicantId.size() >= 4 && data.applicantId.size() <= 32 &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 150 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        data.appliedPosition is string && data.appliedPosition.size() <= 180 &&
+        data.accountStatus in ['ACTIVE', 'SUSPENDED', 'ARCHIVED', 'COMPLETED'] &&
+        data.currentStageNumber is number && data.currentStageNumber >= 1 && data.currentStageNumber <= 50 &&
+        optStr(data, 'authUid', 128) &&
+        optStr(data, 'whatsappNumber', 40) &&
+        optStr(data, 'country', 100) &&
+        optStr(data, 'dateOfBirth', 30) &&
+        optStr(data, 'educationalQualification', 250) &&
+        optStr(data, 'subjectSpecialization', 150) &&
+        optStr(data, 'employmentStatus', 100) &&
+        optStr(data, 'opportunityId', 128) &&
+        optStr(data, 'applicationStatus', 80) &&
+        optStr(data, 'publicInstructions', 3000) &&
+        optStr(data, 'driveFolderId', 150) &&
+        optStr(data, 'driveFolderUrl', 300) &&
+        optStr(data, 'createdAt', 64) &&
+        optStr(data, 'updatedAt', 64);
+    }
+
+    function isValidRecruitmentStage(data) {
+      return data.keys().hasAll(['id', 'stepNumber', 'title', 'description', 'stageType', 'isActive']) &&
+        data.keys().hasOnly(['id', 'stepNumber', 'title', 'shortCode', 'description', 'instructions', 'stageType', 'requiresUpload', 'requiredDocumentLabel', 'acceptedFormats', 'requiresConsent', 'consentText', 'whatsappActionLabel', 'whatsappTemplate', 'paymentRequired', 'indicativeFeeAmount', 'indicativeFeeCurrency', 'paymentRecipient', 'refundCategory', 'refundConditions', 'estimatedWaitingPeriod', 'deadline', 'driveSubfolderKey', 'isActive']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 &&
+        data.stepNumber is number && data.stepNumber >= 1 && data.stepNumber <= 100 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 180 &&
+        data.description is string && data.description.size() <= 2500 &&
+        optStr(data, 'shortCode', 64) &&
+        optStr(data, 'instructions', 2500) &&
+        optStr(data, 'requiredDocumentLabel', 180) &&
+        optStr(data, 'acceptedFormats', 200) &&
+        optStr(data, 'consentText', 1000) &&
+        optStr(data, 'whatsappActionLabel', 80) &&
+        optStr(data, 'whatsappTemplate', 1500) &&
+        optStr(data, 'indicativeFeeAmount', 120) &&
+        optStr(data, 'indicativeFeeCurrency', 32) &&
+        optStr(data, 'paymentRecipient', 180) &&
+        optStr(data, 'refundCategory', 100) &&
+        optStr(data, 'refundConditions', 1500) &&
+        optStr(data, 'estimatedWaitingPeriod', 120) &&
+        optStr(data, 'deadline', 64) &&
+        optStr(data, 'driveSubfolderKey', 64) &&
+        data.stageType in ['DOCUMENT_UPLOAD', 'EXTERNAL_WHATSAPP', 'ADMIN_MANAGED', 'TRAINING', 'INTERVIEW', 'COMPLETION'] &&
+        data.isActive is bool;
+    }
+
+    function isValidStageProgress(data) {
+      return data.keys().hasAll(['id', 'applicantId', 'applicantEmail', 'stageId', 'stepNumber', 'status']) &&
+        data.keys().hasOnly(['id', 'applicantId', 'applicantEmail', 'stageId', 'stepNumber', 'stageTitle', 'status', 'subStatus', 'adminInstructions', 'scheduledDate', 'interviewLocation', 'consularCountry', 'schoolOfferReceived', 'sponsorFeeSummary', 'updatedBy', 'updatedAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 &&
+        data.applicantId is string && data.applicantId.size() <= 32 &&
+        data.applicantEmail is string && data.applicantEmail.size() <= 200 &&
+        data.stageId is string && data.stageId.size() <= 128 &&
+        data.stepNumber is number &&
+        optStr(data, 'stageTitle', 180) &&
+        optStr(data, 'subStatus', 120) &&
+        optStr(data, 'adminInstructions', 2500) &&
+        optStr(data, 'scheduledDate', 80) &&
+        optStr(data, 'interviewLocation', 180) &&
+        optStr(data, 'consularCountry', 80) &&
+        optStr(data, 'sponsorFeeSummary', 1500) &&
+        optStr(data, 'updatedBy', 150) &&
+        optStr(data, 'updatedAt', 64) &&
+        data.status in ['Locked', 'Not Started', 'Action Required', 'Upload Required', 'Awaiting Admin Approval', 'Approved', 'Rejected – Correction Required', 'Processing', 'Awaiting External Confirmation', 'Completed', 'On Hold'];
+    }
+
+    function isValidDocument(data) {
+      return data.keys().hasAll(['id', 'applicantId', 'applicantEmail', 'stageId', 'documentType', 'fileName', 'status']) &&
+        data.keys().hasOnly(['id', 'applicantId', 'applicantName', 'applicantEmail', 'stageId', 'stepNumber', 'documentType', 'fileName', 'standardizedFileName', 'mimeType', 'fileSize', 'storageUrl', 'status', 'adminFeedback', 'reviewedBy', 'reviewedAt', 'consentGiven', 'driveFileId', 'driveWebViewLink', 'driveSyncStatus', 'driveError', 'uploadedAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 &&
+        data.applicantId is string && data.applicantId.size() <= 32 &&
+        data.applicantEmail is string && data.applicantEmail.size() <= 200 &&
+        data.stageId is string && data.stageId.size() <= 128 &&
+        data.documentType is string && data.documentType.size() <= 120 &&
+        data.fileName is string && data.fileName.size() <= 250 &&
+        optStr(data, 'applicantName', 150) &&
+        optStr(data, 'standardizedFileName', 250) &&
+        optStr(data, 'mimeType', 120) &&
+        optStr(data, 'storageUrl', 500) &&
+        optStr(data, 'adminFeedback', 2000) &&
+        optStr(data, 'reviewedBy', 150) &&
+        optStr(data, 'reviewedAt', 64) &&
+        optStr(data, 'driveFileId', 150) &&
+        optStr(data, 'driveWebViewLink', 500) &&
+        optStr(data, 'driveSyncStatus', 32) &&
+        optStr(data, 'driveError', 1000) &&
+        optStr(data, 'uploadedAt', 64) &&
+        data.status in ['AWAITING ADMIN APPROVAL', 'APPROVED', 'REJECTED – CORRECTION REQUIRED', 'ARCHIVED'];
+    }
+
+    function isValidPayment(data) {
+      return data.keys().hasAll(['id', 'applicantId', 'applicantEmail', 'paymentName', 'amount', 'currency', 'recipient', 'category', 'status']) &&
+        data.keys().hasOnly(['id', 'applicantId', 'applicantName', 'applicantEmail', 'paymentName', 'amount', 'currency', 'recipient', 'stageNumber', 'stageTitle', 'category', 'refundConditions', 'paymentDate', 'proofUrl', 'proofFileName', 'driveFileId', 'status', 'remarks', 'verifiedBy', 'verifiedAt', 'createdAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 &&
+        data.applicantId is string && data.applicantId.size() <= 32 &&
+        data.applicantEmail is string && data.applicantEmail.size() <= 200 &&
+        data.paymentName is string && data.paymentName.size() <= 180 &&
+        data.amount is number && data.amount >= 0 &&
+        data.currency is string && data.currency.size() <= 16 &&
+        data.recipient is string && data.recipient.size() <= 180 &&
+        optStr(data, 'applicantName', 150) &&
+        optStr(data, 'stageTitle', 180) &&
+        optStr(data, 'refundConditions', 2000) &&
+        optStr(data, 'paymentDate', 64) &&
+        optStr(data, 'proofUrl', 500) &&
+        optStr(data, 'proofFileName', 250) &&
+        optStr(data, 'driveFileId', 150) &&
+        optStr(data, 'remarks', 2000) &&
+        optStr(data, 'verifiedBy', 150) &&
+        optStr(data, 'verifiedAt', 64) &&
+        optStr(data, 'createdAt', 64) &&
+        data.category in ['Non-refundable', 'Partially refundable', 'Refundable', 'Third-party government fee', 'Sponsor fee', 'Consultancy fee'] &&
+        data.status in ['Not Due', 'Pending', 'Contact Admin', 'Awaiting Payment', 'Payment Under Verification', 'Paid', 'Verified', 'Refunded', 'Cancelled'];
+    }
+
+    function isValidAgreement(data) {
+      return data.keys().hasAll(['id', 'referenceNumber', 'applicantId', 'applicantEmail', 'status']) &&
+        data.keys().hasOnly(['id', 'referenceNumber', 'applicantId', 'applicantName', 'applicantEmail', 'applicantPhone', 'appliedPosition', 'companyLegalName', 'feeItems', 'customClauses', 'status', 'applicantAcknowledged', 'applicantSignatureName', 'applicantSignatureData', 'applicantSignedAt', 'companyRepName', 'companyRepSignature', 'agreementDate', 'driveFileId', 'driveWebViewLink', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 &&
+        data.referenceNumber is string && data.referenceNumber.size() <= 64 &&
+        data.applicantId is string && data.applicantId.size() <= 32 &&
+        data.applicantEmail is string && data.applicantEmail.size() <= 200 &&
+        optStr(data, 'applicantName', 150) &&
+        optStr(data, 'applicantPhone', 40) &&
+        optStr(data, 'appliedPosition', 180) &&
+        optStr(data, 'companyLegalName', 200) &&
+        optStr(data, 'customClauses', 12000) &&
+        optStr(data, 'applicantSignatureName', 150) &&
+        optStr(data, 'applicantSignatureData', 50000) &&
+        optStr(data, 'applicantSignedAt', 64) &&
+        optStr(data, 'companyRepName', 150) &&
+        optStr(data, 'companyRepSignature', 150) &&
+        optStr(data, 'agreementDate', 64) &&
+        optStr(data, 'driveFileId', 150) &&
+        optStr(data, 'driveWebViewLink', 500) &&
+        optStr(data, 'createdAt', 64) &&
+        optStr(data, 'updatedAt', 64) &&
+        data.status in ['Draft Agreement', 'Awaiting Applicant Signature', 'Signed', 'Completed', 'Cancelled'] &&
+        (!('feeItems' in data) || (data.feeItems is list && data.feeItems.size() <= 25));
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'recipientRole', 'title', 'message', 'isRead', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'recipientRole', 'applicantId', 'applicantEmail', 'title', 'message', 'category', 'isRead', 'createdAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 &&
+        data.recipientRole in ['ADMIN', 'APPLICANT'] &&
+        data.title is string && data.title.size() <= 200 &&
+        data.message is string && data.message.size() <= 2000 &&
+        optStr(data, 'applicantId', 32) &&
+        optStr(data, 'applicantEmail', 200) &&
+        optStr(data, 'category', 80) &&
+        data.isRead is bool &&
+        data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidActivityLog(data) {
+      return data.keys().hasAll(['id', 'applicantId', 'description', 'responsibleUser', 'timestamp']) &&
+        data.keys().hasOnly(['id', 'applicantId', 'applicantEmail', 'description', 'responsibleUser', 'responsibleRole', 'stageNumber', 'stageTitle', 'statusChange', 'timestamp']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 &&
+        data.applicantId is string && data.applicantId.size() <= 32 &&
+        data.description is string && data.description.size() <= 1000 &&
+        data.responsibleUser is string && data.responsibleUser.size() <= 150 &&
+        optStr(data, 'applicantEmail', 200) &&
+        optStr(data, 'responsibleRole', 32) &&
+        optStr(data, 'stageTitle', 180) &&
+        optStr(data, 'statusChange', 180) &&
+        data.timestamp is string && data.timestamp.size() <= 64;
+    }
+
+    function isValidAdminNote(data) {
+      return data.keys().hasAll(['id', 'applicantId', 'authorEmail', 'content', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'applicantId', 'authorEmail', 'authorName', 'content', 'createdAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 &&
+        data.applicantId is string && data.applicantId.size() <= 32 &&
+        data.authorEmail is string && data.authorEmail.size() <= 200 &&
+        optStr(data, 'authorName', 150) &&
+        data.content is string && data.content.size() <= 4000 &&
+        data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidReminder(data) {
+      return data.keys().hasAll(['id', 'applicantId', 'followUpDate', 'description', 'status']) &&
+        data.keys().hasOnly(['id', 'applicantId', 'applicantName', 'followUpDate', 'description', 'assignedStaff', 'status', 'createdAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 &&
+        data.applicantId is string && data.applicantId.size() <= 32 &&
+        optStr(data, 'applicantName', 150) &&
+        data.followUpDate is string && data.followUpDate.size() <= 64 &&
+        data.description is string && data.description.size() <= 1500 &&
+        optStr(data, 'assignedStaff', 150) &&
+        optStr(data, 'createdAt', 64) &&
+        data.status in ['PENDING', 'IN_PROGRESS', 'COMPLETED'];
+    }
+
+    function isValidDriveFile(data) {
+      return data.keys().hasAll(['id', 'applicantId', 'fileName', 'status']) &&
+        data.keys().hasOnly(['id', 'applicantId', 'documentId', 'driveFileId', 'driveFolderId', 'fileName', 'subfolderName', 'webViewLink', 'status', 'errorMessage', 'syncedAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 &&
+        data.applicantId is string && data.applicantId.size() <= 32 &&
+        optStr(data, 'documentId', 128) &&
+        optStr(data, 'driveFileId', 150) &&
+        optStr(data, 'driveFolderId', 150) &&
+        data.fileName is string && data.fileName.size() <= 250 &&
+        optStr(data, 'subfolderName', 120) &&
+        optStr(data, 'webViewLink', 500) &&
+        optStr(data, 'errorMessage', 1000) &&
+        optStr(data, 'syncedAt', 64) &&
+        data.status in ['SYNCED', 'FAILED'];
+    }
+
+    function isValidSystemSetting(data) {
+      return data.keys().hasAll(['id', 'companyName']) &&
+        data.keys().hasOnly(['id', 'companyName', 'tagline', 'whatsappNumber', 'email', 'contactPhone', 'applicantIdPrefix', 'primaryColorNavy', 'primaryColorPurple', 'driveRootFolderId', 'driveFolderMap', 'agreementCompanyLegalDetails', 'updatedAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 64 &&
+        data.companyName is string && data.companyName.size() <= 150 &&
+        optStr(data, 'tagline', 250) &&
+        optStr(data, 'whatsappNumber', 40) &&
+        optStr(data, 'email', 200) &&
+        optStr(data, 'contactPhone', 40) &&
+        optStr(data, 'applicantIdPrefix', 16) &&
+        optStr(data, 'primaryColorNavy', 32) &&
+        optStr(data, 'primaryColorPurple', 32) &&
+        optStr(data, 'driveRootFolderId', 150) &&
+        optStr(data, 'agreementCompanyLegalDetails', 2000) &&
+        optStr(data, 'updatedAt', 64);
+    }
+
+    // --- Collection Rules ---
+
+    // Startup connection test doc
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Administrators: Admin-only read/write
+    match /administrators/{adminId} {
+      allow get: if isValidId(adminId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isValidId(adminId) && isAdmin() && isValidAdministrator(incoming());
+      allow delete: if isValidId(adminId) && isAdmin();
+    }
+
+    // Opportunities: Public can read active vacancies; Admins manage all
+    match /opportunities/{opportunityId} {
+      allow get: if isValidId(opportunityId) && (existing().isActive == true || isAdmin());
+      allow list: if existing().isActive == true || isAdmin();
+      allow create, update: if isValidId(opportunityId) && isAdmin() && isValidOpportunity(incoming());
+      allow delete: if isValidId(opportunityId) && isAdmin();
+    }
+
+    // Recruitment Stages: Public can read active stage definitions; Admins manage all
+    match /recruitmentStages/{stageId} {
+      allow get: if isValidId(stageId) && (existing().isActive == true || isAdmin());
+      allow list: if existing().isActive == true || isAdmin();
+      allow create, update: if isValidId(stageId) && isAdmin() && isValidRecruitmentStage(incoming());
+      allow delete: if isValidId(stageId) && isAdmin();
+    }
+
+    // Applications: Admin reads/manages; verified users can submit or read their own
+    match /applications/{applicationId} {
+      allow get: if isValidId(applicationId) && (isAdmin() || (isVerified() && existing().email == request.auth.token.email));
+      allow list: if isAdmin() || (isVerified() && existing().email == request.auth.token.email);
+      allow create: if isValidId(applicationId) && isVerified() && isValidApplication(incoming()) && (isAdmin() || (incoming().email == request.auth.token.email && incoming().status == 'NEW APPLICATION'));
+      allow update: if isValidId(applicationId) && isAdmin() && isValidApplication(incoming());
+      allow delete: if isValidId(applicationId) && isAdmin();
+    }
+
+    // Applicants: Strict PII isolation (owner or admin)
+    match /applicants/{applicantId} {
+      allow get: if isValidId(applicantId) && (isAdmin() || isOwnerByEmailAndUid(existing()));
+      allow list: if isAdmin() || isOwnerByEmailAndUid(existing());
+      allow create: if isValidId(applicantId) && isAdmin() && isValidApplicant(incoming());
+      allow update: if isValidId(applicantId) && isValidApplicant(incoming()) && (
+        isAdmin() ||
+        (
+          isOwnerByEmailAndUid(existing()) &&
+          incoming().applicantId == existing().applicantId &&
+          incoming().email == existing().email &&
+          incoming().accountStatus == existing().accountStatus &&
+          incoming().currentStageNumber == existing().currentStageNumber &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['whatsappNumber', 'country', 'educationalQualification', 'employmentStatus', 'authUid', 'mustChangePassword', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(applicantId) && isAdmin();
+    }
+
+    // Applicant Stage Progress: Owner can read & advance only to Awaiting Admin Approval; Admin full control
+    match /applicantStageProgress/{progressId} {
+      allow get: if isValidId(progressId) && (isAdmin() || isOwnerByEmailAndUid(existing()));
+      allow list: if isAdmin() || isOwnerByEmailAndUid(existing());
+      allow create: if isValidId(progressId) && isAdmin() && isValidStageProgress(incoming());
+      allow update: if isValidId(progressId) && isValidStageProgress(incoming()) && (
+        isAdmin() ||
+        (
+          isOwnerByEmailAndUid(existing()) &&
+          incoming().applicantId == existing().applicantId &&
+          incoming().applicantEmail == existing().applicantEmail &&
+          incoming().status == 'Awaiting Admin Approval' &&
+          existing().status in ['Upload Required', 'Action Required', 'Rejected – Correction Required'] &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedBy', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(progressId) && isAdmin();
+    }
+
+    // Documents: Owner can read own & upload new docs (AWAITING ADMIN APPROVAL); Admin approves/rejects
+    match /documents/{documentId} {
+      allow get: if isValidId(documentId) && (isAdmin() || isOwnerByEmailAndUid(existing()));
+      allow list: if isAdmin() || isOwnerByEmailAndUid(existing());
+      allow create: if isValidId(documentId) && isValidDocument(incoming()) && (
+        isAdmin() ||
+        (
+          isVerified() &&
+          incoming().applicantEmail == request.auth.token.email &&
+          incoming().status == 'AWAITING ADMIN APPROVAL'
+        )
+      );
+      allow update: if isValidId(documentId) && isAdmin() && isValidDocument(incoming());
+      allow delete: if isValidId(documentId) && isAdmin();
+    }
+
+    // Payments: Admin creates/verifies; Applicant read-only on their own records
+    match /payments/{paymentId} {
+      allow get: if isValidId(paymentId) && (isAdmin() || isOwnerByEmailAndUid(existing()));
+      allow list: if isAdmin() || isOwnerByEmailAndUid(existing());
+      allow create, update: if isValidId(paymentId) && isAdmin() && isValidPayment(incoming());
+      allow delete: if isValidId(paymentId) && isAdmin();
+    }
+
+    // Agreements: Owner reads & signs Awaiting Applicant Signature -> Signed; Admin manages all
+    match /agreements/{agreementId} {
+      allow get: if isValidId(agreementId) && (isAdmin() || isOwnerByEmailAndUid(existing()));
+      allow list: if isAdmin() || isOwnerByEmailAndUid(existing());
+      allow create: if isValidId(agreementId) && isAdmin() && isValidAgreement(incoming());
+      allow update: if isValidId(agreementId) && isValidAgreement(incoming()) && (
+        isAdmin() ||
+        (
+          isOwnerByEmailAndUid(existing()) &&
+          existing().status == 'Awaiting Applicant Signature' &&
+          incoming().status == 'Signed' &&
+          incoming().applicantAcknowledged == true &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'applicantAcknowledged', 'applicantSignatureName', 'applicantSignatureData', 'applicantSignedAt', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(agreementId) && isAdmin();
+    }
+
+    // Notifications: Owner reads & marks own as read; Admin manages all
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && (isAdmin() || (existing().recipientRole == 'APPLICANT' && isOwnerByEmailAndUid(existing())));
+      allow list: if isAdmin() || (existing().recipientRole == 'APPLICANT' && isOwnerByEmailAndUid(existing()));
+      allow create: if isValidId(notificationId) && isValidNotification(incoming()) && (
+        isAdmin() ||
+        (isVerified() && incoming().recipientRole == 'ADMIN' && incoming().applicantEmail == request.auth.token.email)
+      );
+      allow update: if isValidId(notificationId) && isValidNotification(incoming()) && (
+        isAdmin() ||
+        (
+          existing().recipientRole == 'APPLICANT' &&
+          isOwnerByEmailAndUid(existing()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['isRead'])
+        )
+      );
+      allow delete: if isValidId(notificationId) && isAdmin();
+    }
+
+    // Activity Logs: Immutable audit history; Owner reads own, Admin reads/creates
+    match /activityLogs/{logId} {
+      allow get: if isValidId(logId) && (isAdmin() || isOwnerByEmailAndUid(existing()));
+      allow list: if isAdmin() || isOwnerByEmailAndUid(existing());
+      allow create: if isValidId(logId) && isValidActivityLog(incoming()) && (
+        isAdmin() ||
+        (isVerified() && incoming().applicantEmail == request.auth.token.email && incoming().responsibleRole == 'APPLICANT')
+      );
+      allow update, delete: if false;
+    }
+
+    // Admin Notes: Strictly Admin only
+    match /adminNotes/{noteId} {
+      allow get: if isValidId(noteId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isValidId(noteId) && isAdmin() && isValidAdminNote(incoming());
+      allow delete: if isValidId(noteId) && isAdmin();
+    }
+
+    // Reminders: Strictly Admin only
+    match /reminders/{reminderId} {
+      allow get: if isValidId(reminderId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isValidId(reminderId) && isAdmin() && isValidReminder(incoming());
+      allow delete: if isValidId(reminderId) && isAdmin();
+    }
+
+    // Drive Files: Strictly Admin only
+    match /driveFiles/{driveFileId} {
+      allow get: if isValidId(driveFileId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isValidId(driveFileId) && isAdmin() && isValidDriveFile(incoming());
+      allow delete: if isValidId(driveFileId) && isAdmin();
+    }
+
+    // System Settings: 'public' readable by all, others Admin-only
+    match /systemSettings/{settingId} {
+      allow get: if isValidId(settingId) && (settingId == 'public' || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isValidId(settingId) && isAdmin() && isValidSystemSetting(incoming());
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+  }
+}

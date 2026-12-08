@@ -1,0 +1,434 @@
+{
+  "entities": {
+    "Administrator": {
+      "title": "Administrator",
+      "description": "Authorized consultancy administrator account with role-based permissions.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "adminCode": { "type": "string", "maxLength": 64 },
+        "fullName": { "type": "string", "maxLength": 150 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["SUPER_ADMIN", "RECRUITMENT_ADMIN", "DOCUMENT_REVIEWER", "FINANCE_ADMIN"] },
+        "permissions": { "type": "array" },
+        "active": { "type": "boolean" },
+        "mustChangePassword": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "fullName", "role", "active"]
+    },
+    "Opportunity": {
+      "title": "Opportunity",
+      "description": "Active or archived US teaching job vacancy.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 180 },
+        "subject": { "type": "string", "maxLength": 120 },
+        "location": { "type": "string", "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "eligibility": { "type": "string", "maxLength": 1500 },
+        "educationRequirements": { "type": "string", "maxLength": 1500 },
+        "experienceRequirements": { "type": "string", "maxLength": 1500 },
+        "availabilityStatus": { "type": "string", "enum": ["OPEN", "LIMITED", "CLOSED"] },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "subject", "location", "description", "isActive"]
+    },
+    "Application": {
+      "title": "Application",
+      "description": "Initial public teacher recruitment application submitted before portal account activation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "applicantId": { "type": "string", "maxLength": 32, "pattern": "^STC-[0-9]{4,}$" },
+        "fullName": { "type": "string", "maxLength": 150 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "country": { "type": "string", "maxLength": 100 },
+        "dateOfBirth": { "type": "string", "maxLength": 30 },
+        "educationalQualification": { "type": "string", "maxLength": 250 },
+        "subjectSpecialization": { "type": "string", "maxLength": 150 },
+        "yearsExperience": { "type": "number" },
+        "employmentStatus": { "type": "string", "maxLength": 100 },
+        "currentlyTeaching": { "type": "boolean" },
+        "positionApplyingFor": { "type": "string", "maxLength": 180 },
+        "opportunityId": { "type": "string", "maxLength": 128 },
+        "additionalInfo": { "type": "string", "maxLength": 3000 },
+        "privacyConsent": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["NEW APPLICATION", "UNDER REVIEW", "ACCOUNT CREATED", "ARCHIVED", "REJECTED"] },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "applicantId", "fullName", "email", "whatsappNumber", "positionApplyingFor", "privacyConsent", "status"]
+    },
+    "Applicant": {
+      "title": "Applicant",
+      "description": "Registered applicant profile with individual portal access, stage progression, and Drive folder link.",
+      "type": "object",
+      "properties": {
+        "applicantId": { "type": "string", "maxLength": 32, "pattern": "^STC-[0-9]{4,}$" },
+        "authUid": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 150 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "country": { "type": "string", "maxLength": 100 },
+        "dateOfBirth": { "type": "string", "maxLength": 30 },
+        "educationalQualification": { "type": "string", "maxLength": 250 },
+        "subjectSpecialization": { "type": "string", "maxLength": 150 },
+        "yearsExperience": { "type": "number" },
+        "employmentStatus": { "type": "string", "maxLength": 100 },
+        "currentlyTeaching": { "type": "boolean" },
+        "appliedPosition": { "type": "string", "maxLength": 180 },
+        "opportunityId": { "type": "string", "maxLength": 128 },
+        "applicationStatus": { "type": "string", "maxLength": 80 },
+        "currentStageNumber": { "type": "number" },
+        "overallProgress": { "type": "number" },
+        "accountStatus": { "type": "string", "enum": ["ACTIVE", "SUSPENDED", "ARCHIVED", "COMPLETED"] },
+        "mustChangePassword": { "type": "boolean" },
+        "publicInstructions": { "type": "string", "maxLength": 3000 },
+        "driveFolderId": { "type": "string", "maxLength": 150 },
+        "driveFolderUrl": { "type": "string", "maxLength": 300 },
+        "driveSubfolders": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicantId", "fullName", "email", "appliedPosition", "accountStatus", "currentStageNumber"]
+    },
+    "RecruitmentStage": {
+      "title": "RecruitmentStage",
+      "description": "Configurable stage template in the consultancy recruitment workflow.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "stepNumber": { "type": "number" },
+        "title": { "type": "string", "maxLength": 180 },
+        "shortCode": { "type": "string", "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 2500 },
+        "instructions": { "type": "string", "maxLength": 2500 },
+        "stageType": { "type": "string", "enum": ["DOCUMENT_UPLOAD", "EXTERNAL_WHATSAPP", "ADMIN_MANAGED", "TRAINING", "INTERVIEW", "COMPLETION"] },
+        "requiresUpload": { "type": "boolean" },
+        "requiredDocumentLabel": { "type": "string", "maxLength": 180 },
+        "acceptedFormats": { "type": "string", "maxLength": 200 },
+        "requiresConsent": { "type": "boolean" },
+        "consentText": { "type": "string", "maxLength": 1000 },
+        "whatsappActionLabel": { "type": "string", "maxLength": 80 },
+        "whatsappTemplate": { "type": "string", "maxLength": 1500 },
+        "paymentRequired": { "type": "boolean" },
+        "indicativeFeeAmount": { "type": "string", "maxLength": 120 },
+        "indicativeFeeCurrency": { "type": "string", "maxLength": 32 },
+        "paymentRecipient": { "type": "string", "maxLength": 180 },
+        "refundCategory": { "type": "string", "maxLength": 100 },
+        "refundConditions": { "type": "string", "maxLength": 1500 },
+        "estimatedWaitingPeriod": { "type": "string", "maxLength": 120 },
+        "deadline": { "type": "string", "maxLength": 64 },
+        "driveSubfolderKey": { "type": "string", "maxLength": 64 },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["id", "stepNumber", "title", "description", "stageType", "isActive"]
+    },
+    "ApplicantStageProgress": {
+      "title": "ApplicantStageProgress",
+      "description": "Individual applicant progress and status for a specific recruitment stage.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "applicantId": { "type": "string", "maxLength": 32 },
+        "applicantEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "stageId": { "type": "string", "maxLength": 128 },
+        "stepNumber": { "type": "number" },
+        "stageTitle": { "type": "string", "maxLength": 180 },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Locked",
+            "Not Started",
+            "Action Required",
+            "Upload Required",
+            "Awaiting Admin Approval",
+            "Approved",
+            "Rejected – Correction Required",
+            "Processing",
+            "Awaiting External Confirmation",
+            "Completed",
+            "On Hold"
+          ]
+        },
+        "subStatus": { "type": "string", "maxLength": 120 },
+        "adminInstructions": { "type": "string", "maxLength": 2500 },
+        "scheduledDate": { "type": "string", "maxLength": 80 },
+        "interviewLocation": { "type": "string", "maxLength": 180 },
+        "consularCountry": { "type": "string", "maxLength": 80 },
+        "schoolOfferReceived": { "type": "boolean" },
+        "sponsorFeeSummary": { "type": "string", "maxLength": 1500 },
+        "updatedBy": { "type": "string", "maxLength": 150 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "applicantId", "applicantEmail", "stageId", "stepNumber", "status"]
+    },
+    "DocumentRecord": {
+      "title": "DocumentRecord",
+      "description": "Uploaded applicant document metadata, review status, and Google Drive link.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "applicantId": { "type": "string", "maxLength": 32 },
+        "applicantName": { "type": "string", "maxLength": 150 },
+        "applicantEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "stageId": { "type": "string", "maxLength": 128 },
+        "stepNumber": { "type": "number" },
+        "documentType": { "type": "string", "maxLength": 120 },
+        "fileName": { "type": "string", "maxLength": 250 },
+        "standardizedFileName": { "type": "string", "maxLength": 250 },
+        "mimeType": { "type": "string", "maxLength": 120 },
+        "fileSize": { "type": "number" },
+        "storageUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["AWAITING ADMIN APPROVAL", "APPROVED", "REJECTED – CORRECTION REQUIRED", "ARCHIVED"] },
+        "adminFeedback": { "type": "string", "maxLength": 2000 },
+        "reviewedBy": { "type": "string", "maxLength": 150 },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "consentGiven": { "type": "boolean" },
+        "driveFileId": { "type": "string", "maxLength": 150 },
+        "driveWebViewLink": { "type": "string", "maxLength": 500 },
+        "driveSyncStatus": { "type": "string", "enum": ["NOT_UPLOADED", "SYNCED", "FAILED"] },
+        "driveError": { "type": "string", "maxLength": 1000 },
+        "uploadedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "applicantId", "applicantEmail", "stageId", "documentType", "fileName", "status"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Manual payment tracking record administered exclusively by consultancy staff.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "applicantId": { "type": "string", "maxLength": 32 },
+        "applicantName": { "type": "string", "maxLength": 150 },
+        "applicantEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "paymentName": { "type": "string", "maxLength": 180 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 16 },
+        "recipient": { "type": "string", "maxLength": 180 },
+        "stageNumber": { "type": "number" },
+        "stageTitle": { "type": "string", "maxLength": 180 },
+        "category": {
+          "type": "string",
+          "enum": ["Non-refundable", "Partially refundable", "Refundable", "Third-party government fee", "Sponsor fee", "Consultancy fee"]
+        },
+        "refundConditions": { "type": "string", "maxLength": 2000 },
+        "paymentDate": { "type": "string", "maxLength": 64 },
+        "proofUrl": { "type": "string", "maxLength": 500 },
+        "proofFileName": { "type": "string", "maxLength": 250 },
+        "driveFileId": { "type": "string", "maxLength": 150 },
+        "status": {
+          "type": "string",
+          "enum": ["Not Due", "Pending", "Contact Admin", "Awaiting Payment", "Payment Under Verification", "Paid", "Verified", "Refunded", "Cancelled"]
+        },
+        "remarks": { "type": "string", "maxLength": 2000 },
+        "verifiedBy": { "type": "string", "maxLength": 150 },
+        "verifiedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "applicantId", "applicantEmail", "paymentName", "amount", "currency", "recipient", "category", "status"]
+    },
+    "AgreementRecord": {
+      "title": "AgreementRecord",
+      "description": "Individual applicant service agreement with fee breakdown, legal terms, and e-signature tracking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "referenceNumber": { "type": "string", "maxLength": 64 },
+        "applicantId": { "type": "string", "maxLength": 32 },
+        "applicantName": { "type": "string", "maxLength": 150 },
+        "applicantEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "applicantPhone": { "type": "string", "maxLength": 40 },
+        "appliedPosition": { "type": "string", "maxLength": 180 },
+        "companyLegalName": { "type": "string", "maxLength": 200 },
+        "feeItems": { "type": "array" },
+        "customClauses": { "type": "string", "maxLength": 12000 },
+        "status": { "type": "string", "enum": ["Draft Agreement", "Awaiting Applicant Signature", "Signed", "Completed", "Cancelled"] },
+        "applicantAcknowledged": { "type": "boolean" },
+        "applicantSignatureName": { "type": "string", "maxLength": 150 },
+        "applicantSignatureData": { "type": "string", "maxLength": 50000 },
+        "applicantSignedAt": { "type": "string", "format": "date-time" },
+        "companyRepName": { "type": "string", "maxLength": 150 },
+        "companyRepSignature": { "type": "string", "maxLength": 150 },
+        "agreementDate": { "type": "string", "maxLength": 64 },
+        "driveFileId": { "type": "string", "maxLength": 150 },
+        "driveWebViewLink": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "referenceNumber", "applicantId", "applicantEmail", "status"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "In-app notification targeted to an applicant or administrator.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "recipientRole": { "type": "string", "enum": ["ADMIN", "APPLICANT"] },
+        "applicantId": { "type": "string", "maxLength": 32 },
+        "applicantEmail": { "type": "string", "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "maxLength": 80 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recipientRole", "title", "message", "isRead", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable chronological audit timeline entry for applicant and admin events.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "applicantId": { "type": "string", "maxLength": 32 },
+        "applicantEmail": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "responsibleUser": { "type": "string", "maxLength": 150 },
+        "responsibleRole": { "type": "string", "enum": ["ADMIN", "APPLICANT", "SYSTEM"] },
+        "stageNumber": { "type": "number" },
+        "stageTitle": { "type": "string", "maxLength": 180 },
+        "statusChange": { "type": "string", "maxLength": 180 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "applicantId", "description", "responsibleUser", "timestamp"]
+    },
+    "AdminNote": {
+      "title": "AdminNote",
+      "description": "Private internal consultancy notes visible exclusively to administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "applicantId": { "type": "string", "maxLength": 32 },
+        "authorEmail": { "type": "string", "maxLength": 200 },
+        "authorName": { "type": "string", "maxLength": 150 },
+        "content": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "applicantId", "authorEmail", "content", "createdAt"]
+    },
+    "Reminder": {
+      "title": "Reminder",
+      "description": "Administrator follow-up reminder associated with an applicant.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "applicantId": { "type": "string", "maxLength": 32 },
+        "applicantName": { "type": "string", "maxLength": 150 },
+        "followUpDate": { "type": "string", "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "assignedStaff": { "type": "string", "maxLength": 150 },
+        "status": { "type": "string", "enum": ["PENDING", "IN_PROGRESS", "COMPLETED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "applicantId", "followUpDate", "description", "status"]
+    },
+    "DriveFileRecord": {
+      "title": "DriveFileRecord",
+      "description": "Metadata and status tracking for Google Drive folders and uploaded files.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "applicantId": { "type": "string", "maxLength": 32 },
+        "documentId": { "type": "string", "maxLength": 128 },
+        "driveFileId": { "type": "string", "maxLength": 150 },
+        "driveFolderId": { "type": "string", "maxLength": 150 },
+        "fileName": { "type": "string", "maxLength": 250 },
+        "subfolderName": { "type": "string", "maxLength": 120 },
+        "webViewLink": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["SYNCED", "FAILED"] },
+        "errorMessage": { "type": "string", "maxLength": 1000 },
+        "syncedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "applicantId", "fileName", "status"]
+    },
+    "SystemSetting": {
+      "title": "SystemSetting",
+      "description": "Company branding, contact channels, Drive configuration, and workflow defaults.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "companyName": { "type": "string", "maxLength": 150 },
+        "tagline": { "type": "string", "maxLength": 250 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 200 },
+        "contactPhone": { "type": "string", "maxLength": 40 },
+        "applicantIdPrefix": { "type": "string", "maxLength": 16 },
+        "primaryColorNavy": { "type": "string", "maxLength": 32 },
+        "primaryColorPurple": { "type": "string", "maxLength": 32 },
+        "driveRootFolderId": { "type": "string", "maxLength": 150 },
+        "driveFolderMap": { "type": "object" },
+        "agreementCompanyLegalDetails": { "type": "string", "maxLength": 2000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "companyName"]
+    }
+  },
+  "firestore": {
+    "/administrators/{adminId}": {
+      "schema": { "$ref": "#/entities/Administrator" },
+      "description": "Administrator role registry and permissions."
+    },
+    "/opportunities/{opportunityId}": {
+      "schema": { "$ref": "#/entities/Opportunity" },
+      "description": "Publicly browsable teaching opportunities managed by administrators."
+    },
+    "/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/Application" },
+      "description": "Incoming teacher recruitment applications awaiting review."
+    },
+    "/applicants/{applicantId}": {
+      "schema": { "$ref": "#/entities/Applicant" },
+      "description": "Individual applicant accounts isolated by owner email/UID and administrator access."
+    },
+    "/recruitmentStages/{stageId}": {
+      "schema": { "$ref": "#/entities/RecruitmentStage" },
+      "description": "Configurable 13-step recruitment workflow stages."
+    },
+    "/applicantStageProgress/{progressId}": {
+      "schema": { "$ref": "#/entities/ApplicantStageProgress" },
+      "description": "Stage-by-stage progress records per applicant."
+    },
+    "/documents/{documentId}": {
+      "schema": { "$ref": "#/entities/DocumentRecord" },
+      "description": "Uploaded applicant document metadata and admin approval history."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Manual payment tracking records verified exclusively by administrators."
+    },
+    "/agreements/{agreementId}": {
+      "schema": { "$ref": "#/entities/AgreementRecord" },
+      "description": "Generated applicant consultancy agreements and digital signatures."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "In-app notifications for applicants and administrators."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Chronological activity audit trail."
+    },
+    "/adminNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/AdminNote" },
+      "description": "Private administrator-only notes per applicant."
+    },
+    "/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/Reminder" },
+      "description": "Administrator follow-up reminders."
+    },
+    "/driveFiles/{driveFileId}": {
+      "schema": { "$ref": "#/entities/DriveFileRecord" },
+      "description": "Google Drive file and folder synchronization tracking."
+    },
+    "/systemSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SystemSetting" },
+      "description": "Consultancy branding, contact, and Drive root configuration."
+    }
+  }
+}

@@ -1,0 +1,1660 @@
+PROJECT TITLE
+
+SMART TEACH CONSULTANCY
+International Teacher Recruitment & Applicant Management Portal
+
+YOUR ROLE
+
+Act as an expert full-stack software architect, senior UI/UX designer, Firebase engineer, database architect and security specialist.
+
+Your task is to design and develop a complete, production-ready web application for SMART TEACH CONSULTANCY.
+
+This is an international teacher recruitment consultancy platform designed to help aspiring and experienced teachers access teaching opportunities in the United States.
+
+The platform must manage the entire applicant journey, from initial registration to recruitment completion and departure.
+
+IMPORTANT:
+
+This is NOT merely a company information website.
+
+It is a complete recruitment management system with:
+
+1. Public company website.
+2. Applicant registration and login system.
+3. Individual applicant dashboards.
+4. Administrator control panel.
+5. Recruitment stage management.
+6. Document upload and approval system.
+7. Manual payment tracking.
+8. WhatsApp communication integration.
+9. Agreement generation and PDF management.
+10. Google Drive integration.
+11. Notifications and activity tracking.
+
+Build a fully functional application with real database connectivity and persistent information.
+
+Do not create a static demonstration or frontend-only prototype.
+
+==================================================
+PART 1: COMPANY BRAND IDENTITY
+
+COMPANY NAME:
+SMART TEACH CONSULTANCY
+
+OFFICIAL TAGLINE:
+Your Gateway to International Teaching Opportunities.
+
+I will upload the official company logo.
+
+IMPORTANT LOGO INSTRUCTIONS:
+
+* Use the uploaded logo as the official brand identity.
+* Do not recreate the logo.
+* Do not change its colours.
+* Do not distort its proportions.
+* Maintain its original appearance.
+* Use it throughout the website.
+
+BRAND COLOURS:
+
+Primary:
+
+* Deep Navy Blue.
+* Royal Purple.
+
+Secondary:
+
+* Pure White.
+* Soft Grey.
+* Subtle American Red accents.
+
+TYPOGRAPHY:
+
+Use:
+
+* Poppins ExtraBold for main headings.
+* Poppins SemiBold for section headings.
+* Poppins Regular for body content.
+* Inter for supplementary interface elements where appropriate.
+
+DESIGN STYLE:
+
+Create a premium international corporate identity.
+
+The website should resemble a professionally established international recruitment platform.
+
+Use:
+
+* Elegant gradient backgrounds.
+* Sophisticated card layouts.
+* Modern glassmorphism elements where appropriate.
+* Rounded corners.
+* Subtle shadows.
+* Beautiful icons.
+* Clean typography.
+* Professional spacing.
+* Attractive progress indicators.
+* Smooth transitions.
+* Responsive layouts.
+
+ANIMATIONS:
+
+Use Framer Motion or an equivalent library.
+
+Include:
+
+* Animated opening logo.
+* Smooth homepage entrance animation.
+* Attractive hero-section transitions.
+* Animated statistics.
+* Smooth dashboard loading.
+* Progress-bar animations.
+* Hover effects.
+* Button interactions.
+* Page transitions.
+* Subtle card animations.
+* Loading animations.
+
+Animations must be professional, not distracting.
+
+Respect reduced-motion accessibility settings.
+
+==================================================
+PART 2: WEBSITE STRUCTURE
+
+Create three major environments:
+
+A. PUBLIC WEBSITE
+B. APPLICANT PORTAL
+C. ADMINISTRATOR PORTAL
+
+Each must have appropriate navigation and access permissions.
+
+==================================================
+PART 3: PUBLIC WEBSITE
+
+Create a premium public-facing website.
+
+HEADER:
+
+* Company logo.
+* Home.
+* About Us.
+* Opportunities.
+* Recruitment Process.
+* Contact.
+* Applicant Login.
+
+HOMEPAGE HERO SECTION:
+
+Main heading:
+
+YOUR TEACHING CAREER
+BEGINS IN AMERICA.
+
+Supporting description:
+
+Discover international teaching opportunities in the United States. Smart Teach Consultancy guides aspiring educators through the recruitment journey, from application preparation to school interviews and subsequent processing.
+
+Buttons:
+
+EXPLORE OPPORTUNITIES
+
+APPLICANT LOGIN
+
+Use an attractive professional American city background, preferably New York City.
+
+Additional homepage sections:
+
+1. About Smart Teach Consultancy.
+2. Why Choose Us?
+3. Available Teaching Opportunities.
+4. How Our Recruitment Process Works.
+5. Our 13-Step Recruitment Journey.
+6. Frequently Asked Questions.
+7. Contact Information.
+8. Footer.
+
+OPPORTUNITIES PAGE:
+
+Display active job vacancies dynamically.
+
+Each opportunity card should include:
+
+* Position title.
+* Subject.
+* Location.
+* Job description.
+* Eligibility.
+* Educational requirements.
+* Experience requirements.
+* Application availability.
+* Apply Now button.
+
+Initially include these example opportunities:
+
+1. Special Education Teacher.
+2. Spanish Teacher.
+
+These are initial opportunities, not permanent hardcoded positions.
+
+The administrator must be able to add, edit, deactivate and delete vacancies.
+
+APPLICATION FORM:
+
+When a visitor selects a position, open an application form.
+
+Fields:
+
+* Full name.
+* Email address.
+* WhatsApp number.
+* Country.
+* Date of birth.
+* Educational qualification.
+* Subject specialization.
+* Years of teaching experience.
+* Current employment status.
+* Currently teaching? Yes/No.
+* Position applying for.
+* Additional information.
+
+Include a privacy notice and consent for processing application information.
+
+After submission:
+
+* Save the application in Firestore.
+* Generate a unique Applicant ID.
+* Display an application confirmation.
+* Notify the administrator.
+* Set initial application status to NEW APPLICATION.
+
+The administrator reviews the application and creates the applicant’s login account.
+
+==================================================
+PART 4: SECURE AUTHENTICATION
+
+Create two primary user roles:
+
+1. ADMINISTRATOR.
+2. APPLICANT.
+
+ADMINISTRATOR LOGIN:
+
+Initial administrator ID:
+ADMIN
+
+Initial setup password:
+ADMIN@SMART
+
+SECURITY REQUIREMENTS:
+
+The initial credentials must be used only for secure account initialization.
+
+Never expose credentials in frontend source code.
+
+Use Firebase Authentication with a securely initialized administrator account.
+
+Require the administrator to change the temporary password after the first login.
+
+Implement:
+
+* Secure authentication.
+* Role-based access control.
+* Protected routes.
+* Server-side authorization.
+* Password reset.
+* Logout.
+* Session management.
+* Login attempt protection.
+* Account suspension.
+* Secure password handling.
+
+APPLICANT LOGIN:
+
+Every applicant receives credentials created by the administrator.
+
+Credentials include:
+
+* Unique Applicant ID.
+* Username or registered email.
+* Temporary password.
+
+Require applicants to change their temporary password on first login.
+
+Applicants must only access their own information.
+
+No applicant must ever be able to view another applicant’s documents, personal information or payment records.
+
+==================================================
+PART 5: APPLICANT DASHBOARD
+
+Create an exceptionally attractive and easy-to-use applicant dashboard.
+
+DASHBOARD HEADER:
+
+Welcome, [Applicant Name].
+
+Applicant ID: [Applicant ID]
+
+Applied Position: [Position]
+
+Application Status: [Status]
+
+CURRENT PROGRESS:
+
+Display a large animated progress indicator.
+
+Show:
+
+* Current recruitment stage.
+* Completed stages.
+* Pending stages.
+* Next required action.
+* Overall progress percentage.
+
+Create a beautiful 13-step visual timeline.
+
+Every stage must display its current status.
+
+STATUS CATEGORIES:
+
+1. Locked.
+2. Not Started.
+3. Action Required.
+4. Upload Required.
+5. Awaiting Admin Approval.
+6. Approved.
+7. Rejected – Correction Required.
+8. Processing.
+9. Awaiting External Confirmation.
+10. Completed.
+11. On Hold.
+
+APPLICANT DASHBOARD MENU:
+
+* Overview.
+* My Application.
+* Recruitment Progress.
+* Documents.
+* Payments.
+* Agreements.
+* Notifications.
+* Contact Administration.
+* My Profile.
+
+DOCUMENT UPLOAD:
+
+Applicants must be able to upload:
+
+* PDF.
+* DOC/DOCX.
+* JPG/JPEG.
+* PNG.
+* MP4 and other approved video formats.
+
+Set reasonable file-size limits and validate file types.
+
+Display:
+
+* Upload progress.
+* File name.
+* Upload date.
+* Document status.
+* Administrator feedback.
+
+After upload, automatically change the stage status to:
+
+AWAITING ADMIN APPROVAL.
+
+The next stage must remain locked until administrator approval.
+
+If the document is rejected:
+
+* Display the administrator’s explanation.
+* Allow the applicant to upload a replacement.
+* Preserve the previous submission in the audit history.
+
+==================================================
+PART 6: THE 13 RECRUITMENT STAGES
+
+Create the following 13 default stages.
+
+These stages must be stored in Firestore and must be editable by the administrator.
+
+STEP 01 – CV SUBMISSION
+
+Description:
+
+Submit your updated professional CV.
+
+Applicant action:
+Upload CV.
+
+After uploading:
+
+AWAITING ADMIN APPROVAL.
+
+STEP 02 – INTRODUCTION VIDEO
+
+Description:
+
+Submit a professional self-introduction video.
+
+Display:
+
+Your introduction video may be shared with relevant recruitment sponsors for assessment and selection, subject to your explicit consent.
+
+Applicant action:
+Upload introduction video.
+
+After uploading:
+
+AWAITING ADMIN APPROVAL.
+
+STEP 03 – SPANTRAN EVALUATION
+
+Description:
+
+Proceed with the required SPANTRAN evaluation.
+
+Indicative fee supplied by the consultancy:
+
+USD 410 / AED 1,500.
+
+Make the amount, currency, payment recipient and refund conditions administrator-configurable.
+
+Applicant action:
+
+CONTACT ADMIN TO PROCEED.
+
+This button redirects to WhatsApp.
+
+The website must not collect the payment or submit the evaluation.
+
+STEP 04 – SCHOOL REFERRAL
+
+Description:
+
+Smart Teach Consultancy will facilitate referrals to suitable schools across more than 40 US states, subject to available opportunities and sponsor arrangements.
+
+Estimated waiting period:
+
+6–10 months.
+
+Display:
+
+YOUR PROFILE IS IN THE SCHOOL REFERRAL PROCESS.
+
+The administrator manually updates the referral status.
+
+Possible statuses:
+
+* Waiting for Referral.
+* Profile Under Review.
+* Referred to School.
+* Awaiting School Response.
+* Interview Opportunity Received.
+* Completed.
+
+Do not guarantee school placement or a specific waiting period.
+
+STEP 05 – SCHOOL INTERVIEW TRAINING
+
+Description:
+
+Professional interview preparation conducted by Smart Teach Consultancy.
+
+Display:
+
+Prepare yourself for your American teaching career.
+
+The administrator controls training dates, instructions and completion status.
+
+STEP 06 – SCHOOL INTERVIEW
+
+Description:
+
+Attend an interview with the prospective American school.
+
+Display interview details when supplied by the administrator.
+
+If selected:
+
+Display:
+
+CONGRATULATIONS!
+
+You have received a school offer.
+
+SPONSOR FEE INFORMATION:
+
+Indicative sponsor fee supplied by the consultancy:
+
+Approximately USD 3,000.
+
+Refundability:
+
+Partially refundable, subject to the applicable written agreement and disclosed conditions.
+
+Additional sponsor-related amounts and payment schedules must be configurable by the administrator.
+
+The administrator must be able to explain the applicable payment terms individually.
+
+Do not automatically assume or calculate monthly instalments.
+
+STEP 07 – DS-2019 PROCESSING
+
+Description:
+
+Guidance and coordination for DS-2019 documentation through the designated exchange visitor sponsor.
+
+Applicant action:
+
+CONTACT ADMIN TO PROCEED.
+
+The administrator handles all external coordination.
+
+Do not create a fake DS-2019 application or submission system.
+
+STEP 08 – DS-160 FORM ASSISTANCE
+
+Description:
+
+Assistance and guidance with the US nonimmigrant visa application form.
+
+Applicant action:
+
+CONTACT ADMIN TO PROCEED.
+
+All form filling and submission will be handled outside the website by the applicant and authorized personnel as applicable.
+
+The website only tracks the status.
+
+STEP 09 – VISA APPOINTMENT BOOKING
+
+Description:
+
+Guidance for visa appointment scheduling.
+
+Display the following indicative fee information:
+
+Visa Application Fee:
+USD 185.
+
+SEVIS Fee:
+USD 220.
+
+IMPORTANT:
+
+These amounts must be editable.
+
+Clearly indicate that official fees, exemptions and applicable payment requirements must be verified before proceeding.
+
+Applicant action:
+
+CONTACT ADMIN TO PROCEED.
+
+Do not collect payments or submit appointment bookings through the website.
+
+STEP 10 – VISA INTERVIEW TRAINING
+
+Description:
+
+Professional visa interview preparation by Smart Teach Consultancy.
+
+Include:
+
+* Training status.
+* Instructions.
+* Scheduled training date.
+* Completion status.
+
+STEP 11 – BIOMETRICS
+
+Description:
+
+Attend the required biometrics appointment according to the applicable consular process.
+
+Display instructions entered by the administrator.
+
+The administrator manually updates completion status.
+
+STEP 12 – VISA INTERVIEW
+
+Description:
+
+Attend the US consular visa interview.
+
+Display possible consular locations:
+
+INDIA:
+
+* New Delhi.
+* Kolkata.
+* Hyderabad.
+* Chennai.
+* Mumbai.
+
+UNITED ARAB EMIRATES:
+
+* Abu Dhabi.
+* Dubai.
+
+The administrator can add appointment instructions.
+
+Display:
+
+Visa decisions are made exclusively by the relevant US consular authorities.
+
+Visa issuance is not guaranteed.
+
+Where applicable, display that additional administrative processing or screening may occur.
+
+STEP 13 – FLIGHT BOOKING
+
+Description:
+
+Flight booking guidance after the necessary visa and travel authorizations are obtained.
+
+Applicant action:
+
+CONTACT ADMIN TO PROCEED.
+
+Do not automatically book tickets or collect flight payments.
+
+FINAL COMPLETION SCREEN:
+
+CONGRATULATIONS!
+
+YOUR AMERICAN TEACHING JOURNEY BEGINS!
+
+Include the Smart Teach Consultancy logo and an attractive celebration animation.
+
+==================================================
+PART 7: WHATSAPP INTEGRATION
+
+This is one of the most important features.
+
+Official administration WhatsApp number:
+
++91 9482373435
+
+IMPORTANT:
+
+The website will NOT process payments or external forms.
+
+All such activities are handled manually by administrators through external channels.
+
+Create a dynamic WhatsApp redirection system.
+
+Whenever an applicant reaches a stage requiring payment, external form assistance or administrative coordination, display an appropriate button.
+
+BUTTON EXAMPLES:
+
+CONTACT ADMIN TO PAY
+
+CONTACT ADMIN TO PROCEED
+
+REQUEST PROCESSING
+
+GET ASSISTANCE
+
+When clicked, open WhatsApp with a prefilled message.
+
+MESSAGE TEMPLATE:
+
+Hello Smart Teach Consultancy,
+
+My name is [Applicant Name].
+
+My Applicant ID is [Applicant ID].
+
+I would like to proceed with:
+
+[Step Number – Step Name]
+
+Kindly guide me through the next process.
+
+Thank you.
+
+The message must automatically include the correct applicant name, ID and recruitment stage.
+
+Use properly URL-encoded WhatsApp links.
+
+IMPORTANT BEHAVIOUR:
+
+Clicking a WhatsApp button must NEVER:
+
+* Mark a payment as completed.
+* Mark a form as submitted.
+* Complete an external evaluation.
+* Unlock the next stage automatically.
+* Confirm an appointment.
+
+It only opens WhatsApp.
+
+The administrator manually handles the process and updates the website afterward.
+
+==================================================
+PART 8: ADMINISTRATOR DASHBOARD
+
+Create a powerful central administrator dashboard.
+
+DESIGN:
+
+Use a modern sidebar with:
+
+* Overview.
+* Applicants.
+* Opportunities.
+* Recruitment Stages.
+* Document Management.
+* Payment Management.
+* Agreement Management.
+* Notifications.
+* Google Drive.
+* Reports.
+* Settings.
+* Logout.
+
+ADMIN OVERVIEW:
+
+Display live statistics:
+
+* Total applicants.
+* New applicants.
+* Active applicants.
+* Applicants awaiting approval.
+* Documents awaiting review.
+* Applicants at each recruitment stage.
+* Applicants on hold.
+* Completed applicants.
+* Pending payments.
+* Recent activities.
+
+Use attractive charts and statistics.
+
+All statistics must come from actual Firestore data.
+
+APPLICANT MANAGEMENT:
+
+Administrator can:
+
+* Create new applicants.
+* Edit applicant details.
+* Delete or archive applicants.
+* Suspend accounts.
+* Reset passwords.
+* Generate unique Applicant IDs.
+* Assign opportunities.
+* Change recruitment stages.
+* Search by name or Applicant ID.
+* Filter by recruitment status.
+* Filter by applied position.
+* Export applicant records.
+
+When creating an account, automatically generate a unique Applicant ID.
+
+Example:
+
+STC-0001
+STC-0002
+STC-0003
+
+Never generate duplicate IDs.
+
+APPLICANT PROFILE:
+
+Every applicant must have an individual administrator profile.
+
+Display:
+
+* Personal information.
+* Educational qualifications.
+* Applied position.
+* Login status.
+* Current recruitment stage.
+* Overall progress.
+* Uploaded documents.
+* Document approval history.
+* Payment records.
+* Agreement records.
+* Administrator notes.
+* Activity history.
+* Google Drive folder access.
+
+==================================================
+PART 9: DOCUMENT APPROVAL SYSTEM
+
+Create a dedicated document review centre.
+
+Display a table containing:
+
+* Applicant name.
+* Applicant ID.
+* Document type.
+* Upload date.
+* Current status.
+* Review button.
+
+When the administrator opens a document:
+
+Provide:
+
+PREVIEW
+
+DOWNLOAD
+
+APPROVE
+
+REJECT
+
+REQUEST CORRECTION
+
+If approved:
+
+* Record administrator ID.
+* Record approval date.
+* Change document status to APPROVED.
+* Mark the corresponding stage completed when its requirements are satisfied.
+* Unlock the next stage.
+* Notify the applicant.
+
+If rejected:
+
+* Require a rejection explanation.
+* Notify the applicant.
+* Allow resubmission.
+* Keep the next stage locked.
+
+Support multiple documents per stage.
+
+A stage should only be approved when all its mandatory requirements have been satisfied.
+
+==================================================
+PART 10: RECRUITMENT STAGE MANAGEMENT
+
+The administrator must have complete control over the recruitment workflow.
+
+Allow the administrator to:
+
+* Add stages.
+* Edit stages.
+* Delete stages.
+* Reorder stages.
+* Change stage titles.
+* Change descriptions.
+* Add instructions.
+* Add upload requirements.
+* Remove requirements.
+* Set payment requirements.
+* Change payment amounts.
+* Change payment currencies.
+* Change refund categories.
+* Configure WhatsApp messages.
+* Change button labels.
+* Set deadlines.
+* Set estimated waiting periods.
+* Lock stages.
+* Unlock stages.
+* Manually advance applicants.
+* Reopen previous stages.
+* Put applications on hold.
+
+The default 13 stages must already be configured.
+
+All modifications must be saved permanently.
+
+IMPORTANT:
+
+If the administrator changes a stage, existing applicant records must not become corrupted.
+
+Preserve historical records and previous applicant progress.
+
+==================================================
+PART 11: PAYMENT TRACKING
+
+The website must not collect payments.
+
+Create a payment tracking and administration module only.
+
+ADMINISTRATOR CAN RECORD:
+
+* Payment name.
+* Payment amount.
+* Currency.
+* Payment recipient.
+* Recruitment stage.
+* Payment category.
+* Refund conditions.
+* Payment date.
+* Payment proof.
+* Verification status.
+* Additional remarks.
+
+PAYMENT CATEGORIES:
+
+* Non-refundable.
+* Partially refundable.
+* Refundable.
+* Third-party government fee.
+* Sponsor fee.
+* Consultancy fee.
+
+PAYMENT STATUSES:
+
+* Not Due.
+* Pending.
+* Contact Admin.
+* Awaiting Payment.
+* Payment Under Verification.
+* Paid.
+* Verified.
+* Refunded.
+* Cancelled.
+
+Applicants can see their payment requirements and payment history.
+
+Applicants cannot mark payments as verified.
+
+The administrator manually confirms every payment.
+
+Do not install any payment gateway.
+
+Do not collect card details, UPI credentials or banking passwords.
+
+==================================================
+PART 12: AGREEMENT GENERATION SYSTEM
+
+Create a professional PDF agreement-generation system.
+
+This is a critical business feature.
+
+The administrator must be able to generate a separate agreement for each applicant.
+
+AGREEMENT GENERATION WORKFLOW:
+
+1. Administrator opens an applicant profile.
+2. Selects Generate Agreement.
+3. System loads the agreement template.
+4. Applicant information is inserted automatically.
+5. Applicable fees and conditions are inserted.
+6. Administrator reviews and edits the agreement.
+7. Generate PDF.
+8. Applicant receives access to review and sign.
+9. Store the executed agreement.
+10. Administrator can download the final PDF.
+
+AGREEMENT CONTENT:
+
+Include:
+
+1. Agreement reference number.
+2. Company legal name and business details.
+3. Applicant full name.
+4. Applicant ID.
+5. Contact information.
+6. Description of consultancy services.
+7. Scope and limitations of services.
+8. Recruitment stages.
+9. Detailed fee breakdown.
+10. Payment recipient.
+11. Non-refundable payment disclosures.
+12. Partial refund conditions.
+13. Refund and cancellation policy.
+14. Third-party charges.
+15. Sponsor fee conditions.
+16. Instalment conditions, where applicable.
+17. Recruitment timelines.
+18. Possible delays.
+19. No guarantee of employment.
+20. No guarantee of visa approval.
+21. Applicant responsibilities.
+22. Document accuracy declaration.
+23. Consent for necessary document sharing.
+24. Data privacy and confidentiality.
+25. Agreement termination.
+26. Dispute resolution.
+27. Applicable governing law.
+28. Applicant acknowledgement.
+29. Applicant signature.
+30. Company representative signature.
+31. Agreement date.
+
+IMPORTANT PAYMENT CLAUSE:
+
+Clearly identify which amount is paid to Smart Teach Consultancy and which amount is paid directly to a third-party sponsor, government authority or other service provider.
+
+Do not automatically label every fee non-refundable.
+
+Each fee must have an individually configured refund policy.
+
+Include a clause explaining that employment decisions and visa decisions are made by independent schools, sponsors and relevant government authorities.
+
+SIGNATURE SYSTEM:
+
+Support:
+
+* Electronic signature.
+* Signature upload.
+* Date and time recording.
+* Applicant acknowledgement.
+* Final agreement status.
+
+Create:
+
+* Draft Agreement.
+* Awaiting Applicant Signature.
+* Signed.
+* Completed.
+* Cancelled.
+
+Generate professionally formatted PDFs.
+
+The administrator must have a DOWNLOAD AGREEMENT button.
+
+The applicant must have a VIEW AGREEMENT and DOWNLOAD AGREEMENT button.
+
+Store the final PDF in Google Drive.
+
+Use a legally reviewed template before activating agreements in production.
+
+==================================================
+PART 13: GOOGLE DRIVE INTEGRATION
+
+Google Drive integration is mandatory.
+
+All applicant documents and agreements must be organized in Google Drive.
+
+Use secure Google Drive API integration.
+
+Use server-side credentials or an appropriate OAuth workflow.
+
+Never expose access tokens or service account credentials in frontend code.
+
+ROOT FOLDER:
+
+SMART TEACH CONSULTANCY
+
+Inside create:
+
+01_APPLICANTS
+
+02_AGREEMENTS
+
+03_PAYMENT_RECORDS
+
+04_ADMINISTRATION
+
+05_ARCHIVED_APPLICANTS
+
+AUTOMATIC APPLICANT FOLDER CREATION:
+
+For every applicant create:
+
+[Applicant ID]_[Applicant Name]
+
+Example:
+
+STC-0001_Muhammed_Ashfaq
+
+Inside the folder:
+
+01_CV
+02_INTRODUCTION_VIDEO
+03_EVALUATION
+04_SCHOOL_REFERRAL
+05_INTERVIEW
+06_AGREEMENTS
+07_VISA_DOCUMENTS
+08_OTHER_DOCUMENTS
+
+AUTOMATIC FILE NAMING:
+
+Use:
+
+[ApplicantID][ApplicantName][DocumentType]_[Date]
+
+Example:
+
+STC-0001_Muhammed_Ashfaq_CV_2026-12-08.pdf
+
+DRIVE FUNCTIONALITY:
+
+* Automatically create applicant folders.
+* Automatically create subfolders.
+* Upload approved or submitted files according to configured storage rules.
+* Save final agreements.
+* Save payment proof where applicable.
+* Record Google Drive file IDs.
+* Record folder IDs.
+* Maintain file metadata.
+* Avoid duplicate uploads.
+* Handle failed uploads.
+* Support safe retries.
+
+Inside each applicant profile include:
+
+OPEN GOOGLE DRIVE FOLDER
+
+SAVE TO GOOGLE DRIVE
+
+DOWNLOAD DOCUMENTS
+
+The administrator must have access to the complete applicant folder.
+
+Applicants must not have access to the main company Drive or other applicants’ folders.
+
+Use private folder permissions.
+
+If Google Drive authentication is not configured, clearly show an integration setup warning instead of pretending that uploads succeeded.
+
+==================================================
+PART 14: NOTIFICATION SYSTEM
+
+Create an in-app notification centre.
+
+NOTIFY APPLICANTS WHEN:
+
+* Account is created.
+* Login credentials are generated.
+* Application is approved.
+* New document is required.
+* Document is approved.
+* Document is rejected.
+* Correction is required.
+* A new stage is unlocked.
+* Payment is required.
+* Agreement is generated.
+* Agreement is signed.
+* Recruitment status changes.
+* Administrator adds instructions.
+
+ADMINISTRATOR NOTIFICATIONS:
+
+* New application received.
+* Document uploaded.
+* Applicant requests payment assistance.
+* Agreement signed.
+* Applicant submits correction.
+* New applicant activity.
+
+Display unread notification counts.
+
+==================================================
+PART 15: APPLICANT ACTIVITY HISTORY
+
+Create a permanent chronological activity timeline for every applicant.
+
+Example:
+
+08 December:
+Application submitted.
+
+09 December:
+Applicant account created.
+
+09 December:
+CV uploaded.
+
+10 December:
+CV approved by administration.
+
+10 December:
+Introduction video stage unlocked.
+
+11 December:
+Introduction video uploaded.
+
+Every activity should record:
+
+* Date.
+* Time.
+* Activity description.
+* Responsible user.
+* Relevant stage.
+* Status change.
+
+Applicants can view their own history.
+
+Administrators can view all applicant histories.
+
+==================================================
+PART 16: ADMINISTRATOR NOTES AND COMMUNICATION
+
+Inside each applicant profile, provide:
+
+ADMINISTRATOR PRIVATE NOTES:
+
+Only administrators can see these.
+
+APPLICANT INSTRUCTIONS:
+
+Administrators can publish instructions visible to applicants.
+
+FOLLOW-UP REMINDERS:
+
+Administrators can set:
+
+* Follow-up date.
+* Reminder description.
+* Assigned staff member.
+* Reminder status.
+
+Create a simple internal communication management system.
+
+==================================================
+PART 17: REPORTS AND EXPORTS
+
+Create a reporting section.
+
+Reports should include:
+
+* Total applicants.
+* Applicants by position.
+* Applicants by recruitment stage.
+* Applicants awaiting approval.
+* Applicants with pending documents.
+* Applicants on hold.
+* Payment records.
+* Completed recruitment journeys.
+
+Allow administrators to export:
+
+* CSV applicant lists.
+* PDF applicant summaries.
+* Payment reports.
+* Individual applicant histories.
+
+==================================================
+PART 18: TECHNOLOGY STACK
+
+Use the following architecture:
+
+FRONTEND:
+React + TypeScript.
+
+STYLING:
+Tailwind CSS.
+
+ANIMATIONS:
+Framer Motion.
+
+BACKEND:
+Secure server-side Node.js runtime.
+
+AUTHENTICATION:
+Firebase Authentication.
+
+DATABASE:
+Cloud Firestore.
+
+DOCUMENT STORAGE:
+Firebase Storage.
+
+EXTERNAL FILE STORAGE:
+Google Drive API.
+
+PDF GENERATION:
+A reliable PDF generation library.
+
+HOSTING:
+Firebase App Hosting or an appropriate supported deployment platform.
+
+Use environment variables for all sensitive credentials.
+
+Create reusable components and maintain a clean project structure.
+
+DATABASE COLLECTIONS:
+
+* administrators
+* applicants
+* opportunities
+* applications
+* recruitmentStages
+* applicantStageProgress
+* documents
+* payments
+* agreements
+* notifications
+* activityLogs
+* adminNotes
+* reminders
+* driveFiles
+* systemSettings
+
+Use appropriate database indexes.
+
+Implement Firebase Security Rules.
+
+Implement server-side authorization for all sensitive operations.
+
+==================================================
+PART 19: SECURITY AND DATA PROTECTION
+
+The platform will contain personal information, educational records, videos, identification documents and recruitment-related records.
+
+Security is essential.
+
+Implement:
+
+* Role-based access.
+* Applicant data isolation.
+* Secure document storage.
+* Private Google Drive folders.
+* Protected API endpoints.
+* Input validation.
+* File-type validation.
+* File-size limits.
+* Secure sessions.
+* Password protection.
+* Administrator activity logs.
+* Database access restrictions.
+* Backup and recovery procedures.
+
+Only authorized administrators may:
+
+* Approve documents.
+* Change payment statuses.
+* Modify recruitment stages.
+* Generate official agreements.
+* Change applicant progression.
+* Access all candidate information.
+
+Create separate permissions for administrator and applicant roles.
+
+Do not use a shared administrator password for all staff members.
+
+Allow future creation of additional administrator accounts with individually assigned permissions.
+
+DATA PRIVACY:
+
+Display an appropriate privacy notice.
+
+Obtain consent before collecting and sharing applicant information with recruitment sponsors and schools.
+
+Provide a clear document-retention policy.
+
+Do not store government account passwords or unnecessary sensitive authentication credentials.
+
+==================================================
+PART 20: MOBILE-FIRST RESPONSIVE DESIGN
+
+The entire platform must work perfectly on:
+
+* iPhone.
+* Android.
+* Tablets.
+* Laptops.
+* Desktop computers.
+
+IMPORTANT:
+
+Many applicants will use mobile phones.
+
+Therefore:
+
+* Mobile document upload must work smoothly.
+* Video upload must be easy.
+* Dashboard cards must adapt to smaller screens.
+* Navigation must be simple.
+* Buttons must be touch-friendly.
+* Tables must become mobile-friendly cards where appropriate.
+* WhatsApp redirection must work on mobile.
+* No horizontal overflow.
+* No overlapping elements.
+
+Create a premium responsive sidebar for desktop and a compact navigation system for mobile.
+
+==================================================
+PART 21: AUTOMATED WORKFLOW RULES
+
+Implement the following exact workflow.
+
+DOCUMENT-BASED STAGES:
+
+Applicant uploads document.
+
+↓
+
+Document status becomes AWAITING ADMIN APPROVAL.
+
+↓
+
+Administrator reviews document.
+
+↓
+
+If rejected:
+Applicant receives correction instructions and uploads a replacement.
+
+↓
+
+If approved:
+Stage is marked COMPLETED.
+
+↓
+
+Next stage becomes AVAILABLE.
+
+EXTERNAL-PROCESSING STAGES:
+
+Applicant reaches an external-processing stage.
+
+↓
+
+Website displays instructions and CONTACT ADMIN button.
+
+↓
+
+Applicant clicks the WhatsApp button.
+
+↓
+
+WhatsApp opens with applicant details and stage information.
+
+↓
+
+Administrator handles the process manually.
+
+↓
+
+Administrator updates the website status.
+
+↓
+
+Applicant sees the updated status.
+
+↓
+
+When the administrator confirms completion, the next stage becomes AVAILABLE.
+
+IMPORTANT:
+
+Never automatically mark external activities completed.
+
+Never automatically approve payments.
+
+Never assume a form has been submitted.
+
+Never assume a visa appointment has been booked.
+
+Never advance an applicant based only on clicking a WhatsApp link.
+
+All such actions require administrator confirmation.
+
+==================================================
+PART 22: ADMINISTRATOR SETTINGS
+
+Create a comprehensive settings section.
+
+Allow administrators to edit:
+
+* Company name.
+* Company logo.
+* Company tagline.
+* Contact numbers.
+* Email address.
+* WhatsApp number.
+* Brand colours.
+* Website content.
+* Job opportunities.
+* Recruitment stages.
+* Payment information.
+* Agreement templates.
+* Notification settings.
+* Google Drive settings.
+* Applicant ID format.
+
+Default company details:
+
+Company:
+SMART TEACH CONSULTANCY
+
+WhatsApp:
++91 9482373435
+
+Email:
+smartteachconsultancy@gmail.com
+
+Tagline:
+Your Gateway to International Teaching Opportunities.
+
+==================================================
+PART 23: FINAL TESTING REQUIREMENTS
+
+Before considering the project complete, test every important function.
+
+TEST 01:
+Administrator login.
+
+TEST 02:
+Administrator password change.
+
+TEST 03:
+Create applicant.
+
+TEST 04:
+Generate unique Applicant ID.
+
+TEST 05:
+Create applicant login credentials.
+
+TEST 06:
+Applicant login.
+
+TEST 07:
+Apply for an opportunity.
+
+TEST 08:
+Upload CV.
+
+TEST 09:
+Admin previews CV.
+
+TEST 10:
+Admin approves CV.
+
+TEST 11:
+Next stage unlocks.
+
+TEST 12:
+Admin rejects a document.
+
+TEST 13:
+Applicant receives correction notification.
+
+TEST 14:
+WhatsApp button generates correct applicant-specific message.
+
+TEST 15:
+Payment tracking.
+
+TEST 16:
+Admin manually verifies payment.
+
+TEST 17:
+Admin manually updates external processing status.
+
+TEST 18:
+Generate agreement PDF.
+
+TEST 19:
+Applicant signs agreement.
+
+TEST 20:
+Save agreement in Google Drive.
+
+TEST 21:
+Create applicant Drive folder.
+
+TEST 22:
+Upload documents to correct folders.
+
+TEST 23:
+Search applicants.
+
+TEST 24:
+Generate reports.
+
+TEST 25:
+Mobile responsiveness.
+
+TEST 26:
+Applicant cannot access another applicant’s information.
+
+TEST 27:
+Unauthorized users cannot access administrator functions.
+
+TEST 28:
+Database information persists after logout and login.
+
+TEST 29:
+Failed Drive uploads are clearly reported and can be retried.
+
+TEST 30:
+Activity history correctly records all important changes.
+
+Do not claim a feature is functional until it has been tested.
+
+==================================================
+PART 24: DEVELOPMENT INSTRUCTIONS
+
+Build the application systematically.
+
+PHASE 1:
+Create the complete visual design, homepage, navigation and responsive layout.
+
+PHASE 2:
+Configure Firebase Authentication and Firestore.
+
+PHASE 3:
+Build administrator authentication and dashboard.
+
+PHASE 4:
+Build applicant accounts and dashboard.
+
+PHASE 5:
+Implement the 13-stage recruitment workflow.
+
+PHASE 6:
+Implement document upload and approval.
+
+PHASE 7:
+Implement WhatsApp redirection and manual payment tracking.
+
+PHASE 8:
+Implement agreement generation and PDF downloads.
+
+PHASE 9:
+Implement Google Drive integration.
+
+PHASE 10:
+Implement notifications, reports and activity history.
+
+PHASE 11:
+Perform security testing and deployment preparation.
+
+Do not stop after completing the homepage.
+
+Do not replace real backend functionality with sample data.
+
+Do not leave important buttons non-functional.
+
+If an external API requires credentials or configuration, implement the integration and provide clear setup instructions.
+
+If Google Drive integration is not yet configured, clearly identify the missing configuration.
+
+Preserve all completed functionality when modifying the project.
+
+Do not unnecessarily rewrite working modules.
+
+The final product must be scalable, secure, responsive and easy for non-technical administrators to operate.
+
+==================================================
+FINAL PRODUCT VISION
+
+Create a complete international recruitment management platform under the brand:
+
+SMART TEACH CONSULTANCY
+
+The public website should attract potential teachers.
+
+The applicant portal should make the recruitment journey transparent.
+
+The administrator portal should give the company complete operational control.
+
+Every applicant should have an individual account, individual progress tracker, personal documents, payment history and agreement records.
+
+Every recruitment stage should be manageable by the administration.
+
+Every external payment, form-filling activity, evaluation and appointment should remain under manual administrative coordination through WhatsApp and other appropriate external channels.
+
+The website should become the central digital operating system of Smart Teach Consultancy.
+
+FINAL DESIGN STANDARD:
+
+It must look and feel like a premium international recruitment company with an elegant identity, excellent user experience, reliable functionality and professional management capabilities.
+
+Build it with attention to every detail.
